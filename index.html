@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -23,7 +23,7 @@
       <section>
         <h2><label for="program">Instructions</label></h2>
         <textarea id="program" rows="5" spellcheck="false" wrap="off" aria-describedby="hint error">add x1, x2, x3
-sub x4, x5, x6
+sub x4, x1, x6
 lw x7, 0(x8)
 sw x9, 4(x10)
 add x11, x12, x13</textarea>
@@ -50,15 +50,17 @@ add x11, x12, x13</textarea>
       <div class="scroll">
         <table aria-label="Instruction stages by clock cycle"></table>
       </div>
+      <div id="stalls" role="status"></div>
       <div class="legend">
         <span><b class="IF">IF</b>Fetch</span>
         <span><b class="ID">ID</b>Decode</span>
         <span><b class="EX">EX</b>Execute</span>
         <span><b class="MEM">MEM</b>Memory</span>
         <span><b class="WB">WB</b>Write back</span>
+        <span><b class="stall">stall</b>Waiting in ID</span>
       </div>
     </section>
-    <footer>5-stage pipeline &nbsp;·&nbsp; No hazards or stalls</footer>
+    <footer>5-stage pipeline &nbsp;·&nbsp; No forwarding &nbsp;·&nbsp; WB writes before ID reads</footer>
   </main>
 </body>
 </html>

@@ -1,4 +1,4 @@
-﻿// Each instruction uses the same five stages, including stores in this model.
+// Each instruction uses the same five stages, including stores in this model.
 const stages = ["IF", "ID", "EX", "MEM", "WB"];
 const program = document.querySelector("#program");
 const table = document.querySelector("table");
@@ -6,6 +6,7 @@ const step = document.querySelector("#step");
 const clock = document.querySelector("#clock");
 const progress = document.querySelector("#progress");
 const error = document.querySelector("#error");
+const stalls = document.querySelector("#stalls");
 
 let instructions = [];
 let cycle = 5; // Show the example halfway through. Reset or edit to start at zero.
@@ -19,6 +20,9 @@ function readProgram() {
   instructions = [];
   error.textContent = "";
   const lines = program.value.split("\n");
+  const writers = new Map();
+  let fetch = 1;
+  let decode = 2;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
@@ -29,13 +33,41 @@ function readProgram() {
       instructions = [];
       return;
     }
-    instructions.push(line);
+    // Only stores use the first register as a source instead of a destination.
+    const op = line.split(/\s+/)[0].toLowerCase();
+    const registers = line.toLowerCase().match(/x\d+/g);
+    const sources = op === "sw" ? registers : registers.slice(1);
+
+    // WB writes before ID reads. The latest pending write sets the wait.
+    let ready = decode;
+    let reason = "";
+    for (const source of sources) {
+      const writer = writers.get(source);
+      if (writer && writer.wb > ready) {
+        ready = writer.wb;
+        reason = `Stall: ${op} waits for ${source} from ${writer.op}`;
+      }
+    }
+    const wait = ready - decode;
+    const wb = ready + 3;
+    instructions.push({ line, fetch, decode, ready, wb,
+      message: wait ? `${reason} (${wait} cycle${wait === 1 ? "" : "s"})` : ""
+    });
+    if (op !== "sw" && registers[0] !== "x0") {
+      writers.set(registers[0], { op, wb });
+    }
+
+    // The next instruction stays in IF until this one leaves ID.
+    fetch = decode;
+    decode = ready + 1;
   }
 }
 
 function draw() {
-  // The last instruction starts on cycle N and needs four more cycles.
-  const total = instructions.length ? instructions.length + stages.length - 1 : 0;
+  const total = instructions.at(-1)?.wb ?? 0;
+  stalls.textContent = instructions
+    .filter(i => i.message && i.decode <= cycle)
+    .map(i => i.message).join("\n");
   clock.textContent = cycle + " / " + total;
   progress.max = total || 1;
   progress.value = cycle;
@@ -52,20 +84,22 @@ function draw() {
   }
 
   const body = table.createTBody();
-  instructions.forEach((instruction, index) => {
+  instructions.forEach(({ line, fetch, decode, ready }) => {
     const row = body.insertRow();
     const label = document.createElement("th");
     label.scope = "row";
-    label.textContent = instruction;
+    label.textContent = line;
     row.append(label);
 
     for (let c = 1; c <= total; c++) {
       const cell = row.insertCell();
       if (c === cycle) cell.className = "current";
 
-      // Row 0 starts IF at cycle 1, row 1 at cycle 2, and so on.
-      // Outside the five active cycles the array returns undefined.
-      const stage = stages[c - (index + 1)];
+      // Show each wasted ID cycle as a stall, then ID on the actual read.
+      if (c < fetch) continue;
+      let stage = stages[c - ready + 1];
+      if (c < decode) stage = stages[0];
+      else if (c < ready) stage = "stall";
       if (c <= cycle && stage) {
         const badge = document.createElement("b");
         badge.className = stage;

@@ -1,4 +1,4 @@
-﻿/* Page layout and shared typography */
+/* Page layout and shared typography */
 * { box-sizing: border-box; }
 body { margin: 0; background: #f4f6f9; color: #203047; font: 16px "Segoe UI", sans-serif; }
 main { width: min(1100px, 94%); margin: 4vh auto; }
@@ -45,6 +45,8 @@ td b { width: 94%; }
 .EX { background: #ffead1; color: #984607; }
 .MEM { background: #cbf2ee; color: #05655d; }
 .WB { background: #fce0eb; color: #a12559; }
+.stall { background: #ffe1df; color: #992d26; }
+#stalls:not(:empty) { margin-top: 14px; white-space: pre-line; color: #992d26; line-height: 1.5; }
 
 @media (max-width: 720px) {
   .setup { grid-template-columns: 1fr; }
