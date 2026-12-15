@@ -1,0 +1,64 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RISC-V Pipeline Visualizer</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <main>
+    <!-- The staggered lines mirror the timing diagram below. -->
+    <header>
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+        <rect width="48" height="48" rx="12" fill="#243348"/>
+        <path d="M9 15h19M15 24h19M21 33h18" stroke="#ff9764" stroke-width="5"/>
+      </svg>
+      <h1>RISC-V Pipeline Visualizer</h1>
+    </header>
+
+    <div class="setup">
+      <!-- Real text remains editable, including the example program. -->
+      <section>
+        <h2><label for="program">Instructions</label></h2>
+        <textarea id="program" rows="5" spellcheck="false" wrap="off" aria-describedby="hint error">add x1, x2, x3
+sub x4, x5, x6
+lw x7, 0(x8)
+sw x9, 4(x10)
+add x11, x12, x13</textarea>
+        <small id="hint">One per line. Supports <code>add</code>, <code>sub</code>, <code>lw</code> and <code>sw</code>.</small>
+        <div id="error" role="alert"></div>
+      </section>
+
+      <!-- JavaScript updates the clock and progress on each step. -->
+      <section class="controls">
+        <h2>Clock cycle</h2>
+        <output id="clock"></output>
+        <progress aria-label="Pipeline progress" id="progress"></progress>
+        <div class="buttons">
+          <button id="step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14l10-7zM15 3h2v14h-2z" fill="currentColor"/></svg>Step</button>
+          <button id="reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Reset</button>
+        </div>
+        <small>Each step advances one cycle.</small>
+      </section>
+    </div>
+
+    <!-- The table scrolls independently for longer programs. -->
+    <section class="timeline">
+      <h2>Pipeline timeline</h2>
+      <div class="scroll">
+        <table aria-label="Instruction stages by clock cycle"></table>
+      </div>
+      <div class="legend">
+        <span><b class="IF">IF</b>Fetch</span>
+        <span><b class="ID">ID</b>Decode</span>
+        <span><b class="EX">EX</b>Execute</span>
+        <span><b class="MEM">MEM</b>Memory</span>
+        <span><b class="WB">WB</b>Write back</span>
+      </div>
+    </section>
+    <footer>5-stage pipeline &nbsp;·&nbsp; No hazards or stalls</footer>
+  </main>
+</body>
+</html>
