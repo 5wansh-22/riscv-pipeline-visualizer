@@ -46,7 +46,10 @@ td b { width: 94%; }
 .MEM { background: #cbf2ee; color: #05655d; }
 .WB { background: #fce0eb; color: #a12559; }
 .stall { background: #ffe1df; color: #992d26; }
-#stalls:not(:empty) { margin-top: 14px; white-space: pre-line; color: #992d26; line-height: 1.5; }
+.option { display: flex; align-items: center; gap: 8px; margin-top: 15px; cursor: pointer; }
+.option input { margin: 0; width: 17px; height: 17px; accent-color: #ff9968; }
+.forwarded { background: #d4f5e2; color: #11633b; box-shadow: inset 0 0 0 1px #69bb90; }
+#messages:not(:empty) { margin-top: 14px; white-space: pre-line; line-height: 1.5; }
 
 @media (max-width: 720px) {
   .setup { grid-template-columns: 1fr; }

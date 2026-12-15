@@ -6,7 +6,8 @@ const step = document.querySelector("#step");
 const clock = document.querySelector("#clock");
 const progress = document.querySelector("#progress");
 const error = document.querySelector("#error");
-const stalls = document.querySelector("#stalls");
+const messages = document.querySelector("#messages");
+const forwarding = document.querySelector("#forwarding");
 
 let instructions = [];
 let cycle = 5; // Show the example halfway through. Reset or edit to start at zero.
@@ -36,21 +37,36 @@ function readProgram() {
     // Only stores use the first register as a source instead of a destination.
     const op = line.split(/\s+/)[0].toLowerCase();
     const registers = line.toLowerCase().match(/x\d+/g);
-    const sources = op === "sw" ? registers : registers.slice(1);
+    const sources = new Set(op === "sw" ? registers : registers.slice(1));
 
-    // WB writes before ID reads. The latest pending write sets the wait.
+    // Without forwarding, ID can read during WB. With forwarding, ID can
+    // overlap the producer's EX (arithmetic) or MEM (load) before using EX.
     let ready = decode;
     let reason = "";
     for (const source of sources) {
       const writer = writers.get(source);
-      if (writer && writer.wb > ready) {
-        ready = writer.wb;
+      if (!writer) continue;
+      const available = writer.op === "lw" ? writer.wb - 1 : writer.wb - 2;
+      const earliest = forwarding.checked ? available : writer.wb;
+      if (earliest > ready) {
+        ready = earliest;
         reason = `Stall: ${op} waits for ${source} from ${writer.op}`;
+      }
+    }
+    // A stall for one operand may let another reach WB in time for ID.
+    const forwarded = [];
+    if (forwarding.checked) {
+      for (const source of sources) {
+        const writer = writers.get(source);
+        if (writer && writer.wb > ready) {
+          const stage = writer.op === "lw" ? "MEM" : "EX";
+          forwarded.push(`Forwarding: ${source} from ${writer.op} (${stage}) to ${op} (EX)`);
+        }
       }
     }
     const wait = ready - decode;
     const wb = ready + 3;
-    instructions.push({ line, fetch, decode, ready, wb,
+    instructions.push({ line, fetch, decode, ready, wb, forwarded,
       message: wait ? `${reason} (${wait} cycle${wait === 1 ? "" : "s"})` : ""
     });
     if (op !== "sw" && registers[0] !== "x0") {
@@ -65,9 +81,13 @@ function readProgram() {
 
 function draw() {
   const total = instructions.at(-1)?.wb ?? 0;
-  stalls.textContent = instructions
-    .filter(i => i.message && i.decode <= cycle)
-    .map(i => i.message).join("\n");
+  cycle = Math.min(cycle, total);
+  const notes = [];
+  for (const instruction of instructions) {
+    if (instruction.message && cycle >= instruction.decode) notes.push(instruction.message);
+    if (cycle > instruction.ready) notes.push(...instruction.forwarded);
+  }
+  messages.textContent = notes.join("\n");
   clock.textContent = cycle + " / " + total;
   progress.max = total || 1;
   progress.value = cycle;
@@ -84,7 +104,7 @@ function draw() {
   }
 
   const body = table.createTBody();
-  instructions.forEach(({ line, fetch, decode, ready }) => {
+  instructions.forEach(({ line, fetch, decode, ready, forwarded }) => {
     const row = body.insertRow();
     const label = document.createElement("th");
     label.scope = "row";
@@ -104,6 +124,11 @@ function draw() {
         const badge = document.createElement("b");
         badge.className = stage;
         badge.textContent = stage;
+        if (stage === "EX" && forwarded.length) {
+          badge.className = "EX forwarded";
+          badge.textContent = "→ EX";
+          badge.title = forwarded.join("\n");
+        }
         cell.append(badge);
       }
     }
@@ -119,6 +144,11 @@ function reset() {
 }
 
 program.addEventListener("input", reset);
+// Compare both schedules at the same cycle when possible.
+forwarding.addEventListener("change", () => {
+  readProgram();
+  draw();
+});
 document.querySelector("#reset").addEventListener("click", reset);
 step.addEventListener("click", () => {
   cycle++;

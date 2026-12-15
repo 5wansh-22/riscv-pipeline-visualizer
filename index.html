@@ -40,7 +40,7 @@ add x11, x12, x13</textarea>
           <button id="step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14l10-7zM15 3h2v14h-2z" fill="currentColor"/></svg>Step</button>
           <button id="reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Reset</button>
         </div>
-        <small>Each step advances one cycle.</small>
+        <label class="option"><input type="checkbox" id="forwarding"> Enable forwarding</label>
       </section>
     </div>
 
@@ -50,7 +50,7 @@ add x11, x12, x13</textarea>
       <div class="scroll">
         <table aria-label="Instruction stages by clock cycle"></table>
       </div>
-      <div id="stalls" role="status"></div>
+      <div id="messages" role="status"></div>
       <div class="legend">
         <span><b class="IF">IF</b>Fetch</span>
         <span><b class="ID">ID</b>Decode</span>
@@ -58,9 +58,10 @@ add x11, x12, x13</textarea>
         <span><b class="MEM">MEM</b>Memory</span>
         <span><b class="WB">WB</b>Write back</span>
         <span><b class="stall">stall</b>Waiting in ID</span>
+        <span><b class="EX forwarded">→ EX</b>Forwarded input</span>
       </div>
     </section>
-    <footer>5-stage pipeline &nbsp;·&nbsp; No forwarding &nbsp;·&nbsp; WB writes before ID reads</footer>
+    <footer>5-stage pipeline &nbsp;·&nbsp; WB writes before ID reads</footer>
   </main>
 </body>
 </html>
